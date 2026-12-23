@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Persian Calendar
  * Description: Convert WordPress dates to Jalali calendar with Gutenberg support and Persian digits.
- * Version: 1.5.5
+ * Version: 1.5.6
  * Author: mohammadr3z
  * Author URI: 
  * License: GPL2

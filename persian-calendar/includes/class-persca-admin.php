@@ -184,6 +184,9 @@ final class PERSCA_Admin
             if ($key === 'enable_integration_edd' && ! (class_exists('Easy_Digital_Downloads') || function_exists('EDD') || defined('EDD_VERSION'))) {
                 $out[$key] = false;
             }
+            if ($key === 'edd_zero_decimals' && ! (class_exists('Easy_Digital_Downloads') || function_exists('EDD') || defined('EDD_VERSION'))) {
+                $out[$key] = false;
+            }
             if ($key === 'enable_integration_woocommerce' && ! (class_exists('WooCommerce') || defined('WC_VERSION'))) {
                 $out[$key] = false;
             }
@@ -226,6 +229,7 @@ final class PERSCA_Admin
             'enable_integration_jet_appointments' => false,
             'enable_integration_jet_smart_filters' => false,
             'enable_integration_edd' => false,
+            'edd_zero_decimals' => false,
             'enable_integration_woocommerce' => false,
             'enable_integration_acf' => false,
         ];
@@ -271,11 +275,30 @@ final class PERSCA_Admin
             }
         }
 
+        $sub_fields   = (!empty($args['sub_fields']) && is_array($args['sub_fields'])) ? $args['sub_fields'] : [];
+        $has_subs     = !empty($sub_fields);
+        $is_checked   = !$is_disabled && !empty($opts[$key]);
+        $item_classes = 'persian-calendar-accordion-item';
+        if ($has_subs) {
+            $item_classes .= ' has-subsettings';
+            if ($is_checked) {
+                $item_classes .= ' is-open';
+            }
+        }
+        if ($is_disabled) {
+            $item_classes .= ' is-disabled';
+        }
+
+        $is_locked_plugin = ($is_disabled && !empty($disabled_by['active']));
         $row_class = 'persian-calendar-settings-row';
         if ($is_disabled) {
             $row_class .= ' persian-calendar-row-disabled';
         }
+        if ($has_subs && !$is_disabled) {
+            $row_class .= ' is-accordion-header';
+        }
 
+        echo '<div class="' . esc_attr($item_classes) . '">';
         echo '<div class="' . esc_attr($row_class) . '">';
 
         if ($is_disabled) {
@@ -293,7 +316,12 @@ final class PERSCA_Admin
         }
         echo '<div class="' . esc_attr($icon_wrap_class) . '">' . wp_kses_post($icon) . '</div>';
         echo '<div class="persian-calendar-settings-content">';
+        echo '<div class="persian-calendar-settings-title-wrap">';
         echo '<div class="persian-calendar-settings-title">' . esc_html($label) . '</div>';
+        if ($is_locked_plugin) {
+            echo '<span class="persian-calendar-badge-locked">' . esc_html__('Not Installed', 'persian-calendar') . '</span>';
+        }
+        echo '</div>';
         if ($is_disabled) {
             echo '<p class="persian-calendar-settings-description persian-calendar-disabled-warning">' . esc_html($disabled_message) . '</p>';
         } else {
@@ -303,11 +331,21 @@ final class PERSCA_Admin
 
         // Always render the control, but add disabled attribute if needed
         echo '<div class="persian-calendar-settings-control">';
+        if ($is_disabled) {
+            echo '<svg class="persian-calendar-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">';
+            echo '<rect x="4" y="11" width="16" height="10" rx="2"></rect>';
+            echo '<path d="M8 11V7a4 4 0 0 1 8 0v4"></path>';
+            echo '</svg>';
+        } elseif ($has_subs) {
+            echo '<svg class="persian-calendar-accordion-chevron" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">';
+            echo '<path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />';
+            echo '</svg>';
+        }
         echo '<label class="persian-calendar-toggle' . ($is_disabled ? ' persian-calendar-toggle-disabled' : '') . '">';
         printf(
             '<input type="checkbox" id="%1$s" name="' . esc_attr(self::OPTIONS_KEY) . '[%1$s]" value="1" %2$s %3$s/>',
             esc_attr($key),
-            checked(!$is_disabled && ! empty($opts[$key]), true, false),
+            checked($is_checked, true, false),
             $is_disabled ? 'disabled="disabled"' : ''
         );
         echo '<span class="persian-calendar-slider"></span>';
@@ -315,6 +353,39 @@ final class PERSCA_Admin
         echo '</div>';
 
         echo '</div>'; // Closes main row
+
+        if ($has_subs && !$is_disabled) {
+            echo '<div class="persian-calendar-accordion-content">';
+            echo '<div class="persian-calendar-accordion-inner">';
+            echo '<div class="persian-calendar-subsettings">';
+
+            foreach ($sub_fields as $sub_key => $sub_data) {
+                $sub_checked = !$is_disabled && !empty($opts[$sub_key]);
+                echo '<div class="persian-calendar-subsetting-row">';
+                echo '<div class="persian-calendar-subsetting-info">';
+                echo '<div class="persian-calendar-subsetting-title">' . esc_html($sub_data['label']) . '</div>';
+                echo '<div class="persian-calendar-subsetting-desc">' . esc_html($sub_data['desc']) . '</div>';
+                echo '</div>';
+                echo '<div class="persian-calendar-subsetting-control">';
+                echo '<label class="persian-calendar-toggle persian-calendar-toggle-mini' . ($is_disabled ? ' persian-calendar-toggle-disabled' : '') . '">';
+                printf(
+                    '<input type="checkbox" id="%1$s" name="' . esc_attr(self::OPTIONS_KEY) . '[%1$s]" value="1" %2$s %3$s/>',
+                    esc_attr($sub_key),
+                    checked($sub_checked, true, false),
+                    $is_disabled ? 'disabled="disabled"' : ''
+                );
+                echo '<span class="persian-calendar-slider"></span>';
+                echo '</label>';
+                echo '</div>';
+                echo '</div>';
+            }
+
+            echo '</div>';
+            echo '</div>';
+            echo '</div>';
+        }
+
+        echo '</div>'; // Closes accordion item
     }
 
     /**
@@ -339,6 +410,10 @@ final class PERSCA_Admin
 
             if (isset($field_data['disabled_by'])) {
                 $field_args['disabled_by'] = $field_data['disabled_by'];
+            }
+
+            if (isset($field_data['sub_fields'])) {
+                $field_args['sub_fields'] = $field_data['sub_fields'];
             }
 
             $this->checkbox_field($field_args);
@@ -389,7 +464,18 @@ final class PERSCA_Admin
             ],
         ];
 
-        $this->render_fields($fields);
+        // Show installed/available integrations first and locked/uninstalled ones last.
+        $available_fields = [];
+        $locked_fields    = [];
+        foreach ($fields as $option => $field_data) {
+            if (!empty($field_data['disabled_by']['active'])) {
+                $locked_fields[$option] = $field_data;
+            } else {
+                $available_fields[$option] = $field_data;
+            }
+        }
+
+        $this->render_fields($available_fields + $locked_fields);
     }
 
     /**
@@ -410,7 +496,7 @@ final class PERSCA_Admin
 
         $fields = [
             'enable_integration_jet_engine' => [
-                'label' => __('JetEngine Integration', 'persian-calendar'),
+                'label' => __('JetEngine', 'persian-calendar'),
                 'desc' => __('Enable Persian/Jalali calendar and date picker support in JetEngine fields.', 'persian-calendar'),
                 'icon' => 'dashicons-admin-plugins',
                 'image' => 'jet-engine.png',
@@ -420,7 +506,7 @@ final class PERSCA_Admin
                 ] : null,
             ],
             'enable_integration_jet_form_builder' => [
-                'label' => __('JetFormBuilder Integration', 'persian-calendar'),
+                'label' => __('JetFormBuilder', 'persian-calendar'),
                 'desc' => __('Enable Persian/Jalali calendar and date picker support in JetFormBuilder forms.', 'persian-calendar'),
                 'icon' => 'dashicons-feedback',
                 'image' => 'jet-form-builder.png',
@@ -430,7 +516,7 @@ final class PERSCA_Admin
                 ] : null,
             ],
             'enable_integration_jet_booking' => [
-                'label' => __('JetBooking Integration', 'persian-calendar'),
+                'label' => __('JetBooking', 'persian-calendar'),
                 'desc' => __('Enable Persian/Jalali calendar and date picker support in JetBooking check-in/out fields and admin panels.', 'persian-calendar'),
                 'icon' => 'dashicons-building',
                 'image' => 'jet-booking.png',
@@ -440,7 +526,7 @@ final class PERSCA_Admin
                 ] : null,
             ],
             'enable_integration_jet_appointments' => [
-                'label' => __('JetAppointments Booking Integration', 'persian-calendar'),
+                'label' => __('JetAppointments Booking', 'persian-calendar'),
                 'desc' => __('Enable Persian/Jalali calendar and date picker support in JetAppointments booking forms, time slots, and admin panels.', 'persian-calendar'),
                 'icon' => 'dashicons-calendar-alt',
                 'image' => 'jet-appointments.png',
@@ -450,7 +536,7 @@ final class PERSCA_Admin
                 ] : null,
             ],
             'enable_integration_jet_smart_filters' => [
-                'label' => __('JetSmartFilters Integration', 'persian-calendar'),
+                'label' => __('JetSmartFilters', 'persian-calendar'),
                 'desc' => __('Enable Persian/Jalali calendar and date picker support in JetSmartFilters widgets and blocks.', 'persian-calendar'),
                 'icon' => 'dashicons-filter',
                 'image' => 'jet-smart-filters.png',
@@ -460,7 +546,7 @@ final class PERSCA_Admin
                 ] : null,
             ],
             'enable_integration_edd' => [
-                'label' => __('Easy Digital Downloads Integration', 'persian-calendar'),
+                'label' => __('Easy Digital Downloads', 'persian-calendar'),
                 'desc' => __('Enable Persian/Jalali calendar and date picker support in Easy Digital Downloads discounts, orders, customers, and reports', 'persian-calendar'),
                 'icon' => 'dashicons-cart',
                 'image' => 'edd.png',
@@ -468,9 +554,15 @@ final class PERSCA_Admin
                     'active'  => true,
                     'message' => __('To use this integration, Easy Digital Downloads plugin must be installed and active.', 'persian-calendar'),
                 ] : null,
+                'sub_fields' => [
+                    'edd_zero_decimals' => [
+                        'label' => __('Remove Zero Decimals', 'persian-calendar'),
+                        'desc'  => __('Remove trailing decimal zeros from product prices (e.g. 100.00 -> 100).', 'persian-calendar'),
+                    ],
+                ],
             ],
             'enable_integration_woocommerce' => [
-                'label' => __('WooCommerce Integration', 'persian-calendar'),
+                'label' => __('WooCommerce', 'persian-calendar'),
                 'desc' => __('Enable Persian/Jalali calendar and date picker support in WooCommerce orders, coupons, product sale schedules, downloads, and report charts.', 'persian-calendar'),
                 'icon' => 'dashicons-store',
                 'image' => 'woocommerce.png',
@@ -480,7 +572,7 @@ final class PERSCA_Admin
                 ] : null,
             ],
             'enable_integration_acf' => [
-                'label' => __('Advanced Custom Fields (ACF) Integration', 'persian-calendar'),
+                'label' => __('Advanced Custom Fields (ACF)', 'persian-calendar'),
                 'desc' => __('Enable Persian/Jalali calendar and date picker support in ACF Date Picker, Date Time Picker, and Time Picker fields.', 'persian-calendar'),
                 'icon' => 'dashicons-admin-plugins',
                 'image' => 'acf.png',
@@ -491,7 +583,18 @@ final class PERSCA_Admin
             ],
         ];
 
-        $this->render_fields($fields);
+        // Show installed/available integrations first and locked/uninstalled ones last.
+        $available_fields = [];
+        $locked_fields    = [];
+        foreach ($fields as $option => $field_data) {
+            if (!empty($field_data['disabled_by']['active'])) {
+                $locked_fields[$option] = $field_data;
+            } else {
+                $available_fields[$option] = $field_data;
+            }
+        }
+
+        $this->render_fields($available_fields + $locked_fields);
     }
 
     /**
@@ -576,6 +679,45 @@ final class PERSCA_Admin
                 </div>
             </div>
         </div>
+        <script>
+            (function () {
+                const root = document.querySelector('.persian-calendar-settings');
+                if (!root) {
+                    return;
+                }
+
+                root.addEventListener('click', (event) => {
+                    if (event.target.closest('.persian-calendar-toggle')) {
+                        return;
+                    }
+                    const header = event.target.closest('.persian-calendar-settings-row.is-accordion-header');
+                    if (!header) {
+                        return;
+                    }
+                    const item = header.closest('.persian-calendar-accordion-item');
+                    if (item && !item.classList.contains('is-disabled')) {
+                        item.classList.toggle('is-open');
+                    }
+                });
+
+                root.addEventListener('change', (event) => {
+                    const input = event.target;
+                    if (!input || input.type !== 'checkbox') {
+                        return;
+                    }
+
+                    const subRow = input.closest('.persian-calendar-subsetting-row');
+                    if (subRow) {
+                        return;
+                    }
+
+                    const item = input.closest('.persian-calendar-accordion-item.has-subsettings');
+                    if (item && !input.disabled) {
+                        item.classList.toggle('is-open', input.checked);
+                    }
+                });
+            })();
+        </script>
 <?php
     }
 }

@@ -9,7 +9,7 @@
     align-items: center;
     margin-bottom: 25px;
     background: #fff;
-    border-radius: 3px;
+    border-radius: 8px;
     padding: 20px;
     color: #495157;
     box-shadow: 0 1px 4px rgba(0, 0, 0, .15);
@@ -97,11 +97,11 @@
 }
 
 .persian-calendar-premium-ad {
-    background: linear-gradient(135deg, #3858e9 0%, #3858e9 100%);
-    border-radius: 3px;
-    padding: 20px;
+    background: linear-gradient(135deg, #3858e9 0%, #3858e9 55%, #213fd4 100%);
+    border-radius: 10px;
+    padding: 24px;
     color: #fff;
-    box-shadow: 0 1px 4px rgba(0,0,0,.15);
+    box-shadow: 0 4px 12px rgba(56, 88, 233, 0.18);
     position: relative;
     overflow: hidden;
     transition: none;
@@ -156,41 +156,41 @@
     color: #3858e9;
     font-weight: bold;
     padding: 10px 20px;
-    border-radius: 5px;
+    border-radius: 6px;
     text-decoration: none;
-    transition: all 0.3s ease;
-    box-shadow: 0 1px 4px rgba(0,0,0,.15);
+    transition: background-color 0.2s ease, color 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 .premium-ad-button:hover {
-    background: #f8f9fa;
+    background: #eff6ff;
     color: #213fd4;
 }
 
 .persian-calendar-card {
     background: #fff;
-    border-radius: 3px;
-    box-shadow: 0 1px 4px rgba(0,0,0,.15);
-    margin: 0px 0px 20px 0px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    margin: 0 0 24px 0;
     overflow: hidden;
 }
 
 .persian-calendar-card-header {
-    padding: 15px 20px;
-    background: #f8f9fa;
-    border-bottom: 1px solid #edf2f7;
+    padding: 16px 20px;
+    background: #fff;
+    border-bottom: 1px solid #f3f4f6;
 }
 
 .persian-calendar-card-header h4 {
     margin: 0;
-    color: #4a5568;
-    font-size: 16px;
-    margin: 5px 0 0;
-    font-weight: bold;
+    color: #1f2937;
+    font-size: 15px;
+    font-weight: 700;
 }
 
 .persian-calendar-card-body {
-    padding: 20px;
+    padding: 0;
 }
 
 .persian-calendar-about {
@@ -199,11 +199,11 @@
     padding: 20px;
     margin-bottom: 20px;
     text-align: center;
-    box-shadow: 0 1px 4px rgba(0,0,0,.15);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .15);
 }
 
 .persian-calendar-about p {
-    color: #fff!important;
+    color: #fff !important;
 }
 
 .persian-calendar-about-header {
@@ -225,32 +225,49 @@
     margin-bottom: 15px;
 }
 
-.persian-calendar-settings-row {
-    display: flex;
-    align-items: center;
-    padding: 15px 0;
-    border-bottom: 1px solid #edf2f7;
+.persian-calendar-accordion-item {
+    border-bottom: 1px solid #f3f4f6;
 }
 
-.persian-calendar-settings-row:last-child {
+.persian-calendar-accordion-item:last-child {
     border-bottom: none;
 }
 
+.persian-calendar-settings-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    transition: background-color 0.18s ease;
+}
+
+.persian-calendar-settings-row:hover {
+    background-color: #fafbfc;
+}
+
+.persian-calendar-settings-row.is-accordion-header {
+    cursor: pointer;
+    user-select: none;
+}
+
+.persian-calendar-accordion-item.is-open .persian-calendar-settings-row {
+    background-color: #ffffff;
+}
+
 .persian-calendar-settings-icon {
-    margin-left: 15px;
-    background: #f1f3f5;
-    width: 36px;
-    height: 36px;
-    min-width: 36px;
-    min-height: 36px;
-    flex: 0 0 36px;
+    background: #f3f4f6;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    flex: 0 0 40px;
     flex-shrink: 0;
     box-sizing: border-box;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #a4afb7;
+    color: #6b7280;
     overflow: hidden;
 }
 
@@ -265,29 +282,153 @@
 
 .persian-calendar-settings-content {
     flex-grow: 1;
+    min-width: 0;
+}
+
+.persian-calendar-settings-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 2px;
 }
 
 .persian-calendar-settings-title {
-    font-weight: bold;
-    margin-bottom: 5px;
-    color: #2d3748;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #1f2937;
+}
+
+.persian-calendar-badge-locked {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    background: #e2e8f0;
+    padding: 2px 8px;
+    border-radius: 999px;
+    line-height: 1.4;
+}
+
+.persian-calendar-lock-icon {
+    width: 16px;
+    height: 16px;
+    color: #94a3b8;
+    flex-shrink: 0;
 }
 
 .persian-calendar-settings-description {
-    color: #718096;
-    font-size: 13px;
+    color: #6b7280;
+    font-size: 12.5px;
+    line-height: 1.6;
     margin: 0;
 }
 
 .persian-calendar-settings-control {
-    margin-right: 15px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
 }
 
+.persian-calendar-accordion-chevron {
+    width: 16px;
+    height: 16px;
+    color: #9ca3af;
+    transition: transform 0.28s cubic-bezier(0.25, 0.8, 0.25, 1), color 0.2s ease;
+    flex-shrink: 0;
+}
+
+.persian-calendar-accordion-item.is-open .persian-calendar-accordion-chevron {
+    transform: rotate(180deg);
+    color: #3858e9;
+}
+
+/* Accordion smooth grid animation */
+.persian-calendar-accordion-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 0.32s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.25s ease;
+}
+
+.persian-calendar-accordion-item.is-open .persian-calendar-accordion-content {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+.persian-calendar-accordion-inner {
+    overflow: hidden;
+}
+
+.persian-calendar-subsettings {
+    background-color: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    padding: 16px 20px;
+    padding-inline-start: 76px;
+}
+
+.persian-calendar-subsetting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.7);
+}
+
+.persian-calendar-subsetting-row:last-child {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    border-bottom: none;
+}
+
+.persian-calendar-subsetting-info {
+    min-width: 0;
+}
+
+.persian-calendar-subsetting-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    line-height: 1.4;
+}
+
+.persian-calendar-subsetting-desc {
+    font-size: 11.5px;
+    color: #64748b;
+    margin-top: 2px;
+    line-height: 1.5;
+}
+
+.persian-calendar-subsetting-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.persian-calendar-status-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: #94a3b8;
+    transition: color 0.2s ease;
+}
+
+.persian-calendar-status-label.is-active {
+    color: #3858e9;
+}
+
+/* iOS-style toggle switches */
 .persian-calendar-toggle {
     position: relative;
     display: inline-block;
-    width: 52px;
-    height: 26px;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
 }
 
 .persian-calendar-toggle input {
@@ -299,13 +440,10 @@
 .persian-calendar-slider {
     position: absolute;
     cursor: pointer;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: #a4afb7;
-    transition: .4s;
-    border-radius: 34px;
+    inset: 0;
+    background-color: #cbd5e1;
+    transition: background-color 0.22s ease;
+    border-radius: 9999px;
 }
 
 .persian-calendar-slider:before {
@@ -313,47 +451,69 @@
     content: "";
     height: 18px;
     width: 18px;
-    left: 4px;
-    bottom: 4px;
-    background-color: white;
-    transition: .4s;
+    left: 3px;
+    bottom: 3px;
+    background-color: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
     border-radius: 50%;
 }
 
-input:checked + .persian-calendar-slider {
+.persian-calendar-toggle input:checked+.persian-calendar-slider {
     background-color: #3858e9;
 }
 
-input:focus + .persian-calendar-slider {
-    box-shadow: 0 0 1px #3858e9;
+.persian-calendar-toggle input:focus+.persian-calendar-slider {
+    box-shadow: 0 0 0 3px rgba(56, 88, 233, 0.18);
 }
 
-input:checked + .persian-calendar-slider:before {
-    transform: translateX(26px);
+.persian-calendar-toggle input:checked+.persian-calendar-slider:before {
+    transform: translateX(20px);
+}
+
+/* Mini toggle switch for accordion sub-settings */
+.persian-calendar-toggle.persian-calendar-toggle-mini {
+    width: 36px;
+    height: 20px;
+}
+
+.persian-calendar-toggle.persian-calendar-toggle-mini .persian-calendar-slider:before {
+    height: 14px;
+    width: 14px;
+    left: 3px;
+    bottom: 3px;
+}
+
+.persian-calendar-toggle.persian-calendar-toggle-mini input:checked+.persian-calendar-slider:before {
+    transform: translateX(16px);
 }
 
 .persian-calendar-submit {
     background: #3858e9;
-    color: white;
+    color: #fff;
     border: none;
-    padding: 10px 20px;
-    font-size: 14px;
-    font-weight: bold;
-    border-radius: 4px;
+    padding: 10px 24px;
+    font-size: 13.5px;
+    font-weight: 600;
+    border-radius: 6px;
     cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 1px 4px rgba(0,0,0,.15);
+    transition: background-color 0.2s ease, transform 0.15s ease;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
 .persian-calendar-submit:hover {
     background: #213fd4;
 }
 
+.persian-calendar-submit:active {
+    transform: scale(0.98);
+}
+
 .featured-banner {
     margin: 20px 0;
     border-radius: 8px;
     overflow: hidden;
-    box-shadow: 0 1px 4px rgba(0,0,0,.15);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .15);
     transition: none;
 }
 
@@ -404,27 +564,36 @@ input:checked + .persian-calendar-slider:before {
     opacity: 1;
 }
 
-/* Disabled Row Design */
-.persian-calendar-row-disabled {
-    background-color: #f4f7fe;
-    margin: 0 -20px;
-    padding: 15px 20px;
-    border-radius: 0;
+/* Disabled Row Design (matches locked preview) */
+.persian-calendar-row-disabled,
+.persian-calendar-row-disabled:hover {
+    background-color: #f8fafc;
+    cursor: not-allowed;
+    opacity: 0.72;
 }
 
 .persian-calendar-settings-icon-disabled {
-    background: #dbe5fc;
+    background: #eef2ff;
     color: #3858e9;
 }
 
 .persian-calendar-disabled-warning {
-    color: #4f5a65;
-    font-weight: 500;
+    color: #6b7280;
+    font-weight: 400;
 }
 
 .persian-calendar-toggle-disabled {
-    opacity: 0.5;
+    opacity: 1;
     cursor: not-allowed;
+}
+
+.persian-calendar-toggle input:disabled+.persian-calendar-slider {
+    background-color: #e2e8f0;
+    cursor: not-allowed;
+}
+
+.persian-calendar-toggle input:disabled+.persian-calendar-slider:before {
+    background-color: #f8fafc;
 }
 
 .persian-calendar-toggle-disabled input,
@@ -438,18 +607,18 @@ input:checked + .persian-calendar-slider:before {
     .persian-calendar-main {
         flex-direction: column;
     }
-    
+
     .persian-calendar-sidebar,
     .persian-calendar-content {
         min-width: 100%;
     }
-    
+
     .persian-calendar-header {
         flex-direction: column-reverse;
         align-items: center;
         text-align: center;
     }
-    
+
     .persian-calendar-header-main {
         align-items: center;
         width: 100%;
@@ -457,24 +626,28 @@ input:checked + .persian-calendar-slider:before {
         flex-direction: column;
         gap: 15px;
     }
-    
+
     .persian-calendar-header-title {
         display: flex;
         flex-direction: column;
         align-items: center;
         text-align: center;
     }
-    
+
     .persian-calendar-version {
         margin-right: 0;
     }
-    
+
     .persian-calendar-header h1 {
         margin-left: 10px;
     }
-    
+
     .persian-calendar-header h4 {
         margin: 15px 0 0 !important;
+    }
+
+    .persian-calendar-subsettings {
+        padding-inline-start: 20px;
     }
 }
 
@@ -487,14 +660,31 @@ input:checked + .persian-calendar-slider:before {
 }
 
 @-webkit-keyframes fpFadeInDown {
-    from { opacity: 0; -webkit-transform: translate3d(0, -20px, 0); transform: translate3d(0, -20px, 0); }
-    to { opacity: 1; -webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0); }
+    from {
+        opacity: 0;
+        -webkit-transform: translate3d(0, -20px, 0);
+        transform: translate3d(0, -20px, 0);
+    }
+
+    to {
+        opacity: 1;
+        -webkit-transform: translate3d(0, 0, 0);
+        transform: translate3d(0, 0, 0);
+    }
 }
 
 @keyframes fpFadeInDown {
-    from { opacity: 0; transform: translate3d(0, -20px, 0); }
-    to { opacity: 1; transform: translate3d(0, 0, 0); }
+    from {
+        opacity: 0;
+        transform: translate3d(0, -20px, 0);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
 }
+
 /* Integration image icons */
 .persian-calendar-settings-icon-image {
     background: transparent;

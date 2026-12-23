@@ -22,6 +22,28 @@ function persca_edd_is_active(): bool
 }
 
 /**
+ * Read a boolean EDD integration sub-option from plugin settings.
+ *
+ * @param string $key     Option key inside persca_options.
+ * @param bool   $default Default value when the key has not been saved yet.
+ * @return bool
+ */
+function persca_edd_option(string $key, bool $default = false): bool
+{
+    // Jalali dates are always on whenever the EDD integration itself is enabled.
+    if ($key === 'edd_jalali') {
+        return true;
+    }
+
+    $opts = get_option(PERSCA_Admin::OPTIONS_KEY, array());
+    if (!is_array($opts) || !array_key_exists($key, $opts)) {
+        return $default;
+    }
+
+    return !empty($opts[$key]);
+}
+
+/**
  * Whether the current request belongs to an EDD admin context.
  *
  * @return bool
@@ -70,7 +92,9 @@ function persca_edd_is_context(): bool
  * ASSETS
  * ========================================================================== */
 
-add_action('admin_enqueue_scripts', 'persca_edd_enqueue_assets', 20);
+if (persca_edd_option('edd_jalali', true)) {
+    add_action('admin_enqueue_scripts', 'persca_edd_enqueue_assets', 20);
+}
 
 /**
  * Enqueue assets on EDD admin screens.
@@ -118,7 +142,9 @@ function persca_edd_enqueue_assets(): void
 }
 
 // Make sure our datepicker override is parsed before EDD initializes its pickers.
-add_action('admin_enqueue_scripts', 'persca_edd_add_dependencies', 100);
+if (persca_edd_option('edd_jalali', true)) {
+    add_action('admin_enqueue_scripts', 'persca_edd_add_dependencies', 100);
+}
 
 /**
  * Inject integration script as dependency of EDD's admin scripts.
@@ -148,8 +174,10 @@ function persca_edd_add_dependencies(): void
  * REQUEST NORMALIZATION (Jalali -> Gregorian)
  * ========================================================================== */
 
-add_action('init', 'persca_edd_normalize_request', 0);
-add_action('admin_init', 'persca_edd_normalize_request', 0);
+if (persca_edd_option('edd_jalali', true)) {
+    add_action('init', 'persca_edd_normalize_request', 0);
+    add_action('admin_init', 'persca_edd_normalize_request', 0);
+}
 
 /**
  * Walk the request superglobals and convert Jalali dates to Gregorian.
@@ -358,7 +386,9 @@ function persca_edd_to_ascii_digits(string $str): string
  * JALALI PRESET DATE RANGES
  * ========================================================================== */
 
-add_filter('edd_get_dates_filter', 'persca_edd_jalali_dates_filter', 20);
+if (persca_edd_option('edd_jalali', true)) {
+    add_filter('edd_get_dates_filter', 'persca_edd_jalali_dates_filter', 20);
+}
 
 /**
  * Replace start/end of a calendar-based preset range with its Jalali equivalent.
@@ -504,7 +534,9 @@ function persca_edd_jalali_range_bounds(string $range)
 /**
  * Rewrite report date-range request for Jalali calendar presets.
  */
-add_action('admin_init', 'persca_edd_rewrite_reports_range', 1);
+if (persca_edd_option('edd_jalali', true)) {
+    add_action('admin_init', 'persca_edd_rewrite_reports_range', 1);
+}
 
 function persca_edd_rewrite_reports_range()
 {
@@ -560,15 +592,15 @@ function persca_edd_apply_range_override(string $preset)
  * CURRENCY DECIMALS
  * ========================================================================== */
 
-// add_filter('edd_format_amount_decimals', '__return_zero', 999);
-// add_filter('edd_sanitize_amount_decimals', '__return_zero', 999);
-
-// add_action('admin_enqueue_scripts', 'persca_edd_set_admin_currency_decimals', 100);
+if (persca_edd_option('edd_zero_decimals', false)) {
+    add_filter('edd_format_amount_decimals', '__return_zero', 999);
+    add_filter('edd_sanitize_amount_decimals', '__return_zero', 999);
+    add_action('admin_enqueue_scripts', 'persca_edd_set_admin_currency_decimals', 100);
+}
 
 /**
  * Set EDD admin script currency decimals to zero.
  */
-/*
 function persca_edd_set_admin_currency_decimals(): void
 {
     if (function_exists('wp_add_inline_script')) {
@@ -579,7 +611,6 @@ function persca_edd_set_admin_currency_decimals(): void
         );
     }
 }
-*/
 
 /* =============================================================================
  * DASHBOARD "SALES SUMMARY" WIDGET (Jalali)
@@ -630,15 +661,17 @@ function persca_edd_dashboard_widget_data(array $ranges = array('this_month', 'l
  * Take-over wiring with no ordering requirement.
  */
 
-/*
- * Our renderer sits at priority 1 on EDD's own AJAX action.
- */
-add_action('wp_ajax_edd_load_dashboard_widget', 'persca_edd_render_dashboard_widget', 1);
+if (persca_edd_option('edd_jalali', true)) {
+    /*
+     * Our renderer sits at priority 1 on EDD's own AJAX action.
+     */
+    add_action('wp_ajax_edd_load_dashboard_widget', 'persca_edd_render_dashboard_widget', 1);
 
-/*
- * Our heartbeat handler runs after EDD's, overwriting the four month based keys.
- */
-add_filter('heartbeat_received', 'persca_edd_heartbeat_received', 99, 2);
+    /*
+     * Our heartbeat handler runs after EDD's, overwriting the four month based keys.
+     */
+    add_filter('heartbeat_received', 'persca_edd_heartbeat_received', 99, 2);
+}
 
 /*
  * Drop EDD's heartbeat callback to avoid computing unused Gregorian stats.
@@ -680,8 +713,10 @@ function persca_edd_unhook_native_heartbeat($response = null, $data = null)
 
     return $response;
 }
-add_action('admin_init', 'persca_edd_unhook_native_heartbeat', 999);
-add_filter('heartbeat_received', 'persca_edd_unhook_native_heartbeat', 1, 2);
+if (persca_edd_option('edd_jalali', true)) {
+    add_action('admin_init', 'persca_edd_unhook_native_heartbeat', 999);
+    add_filter('heartbeat_received', 'persca_edd_unhook_native_heartbeat', 1, 2);
+}
 
 /**
  * Jalali-aware heartbeat payload for the dashboard summary widget.
